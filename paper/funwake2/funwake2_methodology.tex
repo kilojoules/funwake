@@ -76,7 +76,7 @@ loop and cascade evaluator, the fitness, selection, and deployment rules, and th
 reproducibility and firewall machinery that together turn opportunistic program
 search into a repeatable engineering procedure. Empirically the search is near-null in
 mean AEP --- discovered schedules beat the native scale-aware reference by only
-$\approx\!0.05$--$0.09\%$ on the training cells. At the deployment-relevant metric, the
+$\approx\!0.05$--$0.09\%$ on a single illustrative training cell (DEI-50; the deployed schedule's own DEI-50 advantage is only $\approx\!+0.02\%$). At the deployment-relevant metric, the
 best of a converged multistart, a discovered schedule beats native by a comparable
 $+0.075\%$ on one held-out farm firewalled from the search, with a bootstrap $95\%$
 interval that excludes zero \emph{conditional on the selected schedule and that farm}. The
@@ -517,7 +517,10 @@ the farm-balanced \emph{training} fitness (\cref{eq:agg}) under the hard feasibi
 and worst-cell tiebreak, with ties and within-floor margins broken by a paired,
 significance-aware comparison so that a schedule is not deployed on a within-noise win; if
 no elite improves on native under the gate, the native seed is deployed and the run is
-recorded as producing no improvement. Crucially, the held-out ROWP farm is \emph{not}
+recorded as producing no improvement. The fitness is computed over the scored cells of
+\cref{tab:cells}; the reported it21 was selected on a five-cell subset
+($N\in\{10,20,50,80\}$ across three wind resources, omitting the high-count DEI-120 and
+the feasibility-only Parque cell). Crucially, the held-out ROWP farm is \emph{not}
 used for selection: it is firewalled from the search and reserved as an out-of-sample
 check of the already-selected schedule (\cref{sec:deployment}), so the held-out best-of-$K$
 result is a genuine generalization test rather than the quantity that was maximized. The
@@ -796,10 +799,11 @@ exploration and terminal feasibility restoration are right.
 (Claude, left; Antigravity/Gemini~3, right). Each point is a candidate schedule proposed
 by the LLM and scored by the fixed skeleton; filled points are feasible on every seed,
 hollow points are infeasible; the solid line is the best feasible fitness so far; the
-dashed line is the native reference ($0\%$); the star marks the best feasible schedule
-found by that engine. The deployed schedule it21 is \emph{not} among these points --- it
-comes from a separate farm-balanced codex portfolio run (\cref{sec:selection}) --- so
-these panels illustrate search dynamics, not the deployment decision. These single-cell
+dashed line is the native reference ($0\%$). \emph{Deployment is not read off these
+panels:} the deployed it21 is \emph{not} among these points --- it is selected on
+farm-balanced fitness over a five-cell portfolio spanning turbine counts $N\in\{10,20,50,80\}$
+and three wind resources (\cref{sec:selection}), and held out on ROWP --- so these panels
+show single-cell search \emph{dynamics} only. These single-cell
 scores are normalized to their own DEI-50 reference and are not directly comparable
 cell-for-cell to the quad-norm generalization numbers of \cref{sec:deployment};
 because it21 maximizes farm-balanced fitness rather than DEI-50 in particular, its
@@ -852,24 +856,31 @@ of DEI and ROWP geometries $\times$ turbine counts $N\in\{30,40,\dots,80\}$ $\ti
 wind resources at $30$ \emph{paired} seeds per cell (\cref{fig:generalization,fig:genheatmap}).
 Here the mean, not best-of-$K$, is the right estimator: pairing by initialization cancels
 the multistart variance, so the paired difference has standard deviation only
-$\approx0.03$--$0.10\%$ on these cells and $30$ seeds resolves a $0.05\%$ effect (against
+$\approx0.03$--$0.10\%$ on these cells, so $30$ seeds resolves a $0.05\%$ effect on most cells
+(median $n\approx13$; a few need up to $\approx34$) (against
 the $\sim\!1000$ that the \emph{best-of-$K$} metric requires, \cref{sec:convergence}).
 Across the $48$ offshore single-polygon cells the discovered schedule is a \emph{small but
-consistent} improver: the feasible-paired-mean advantage is $+0.01$ to $+0.10\%$, $27$ of
-$48$ cells resolve positive (advantage more than two standard errors above zero),
+consistent} improver: the feasible-paired-mean advantage averages $+0.028\%$ (per-cell point
+estimates run from slightly negative, $-0.006\%$, up to $+0.10\%$), $27$ of $48$ cells resolve positive (advantage more than two standard errors above zero),
 \emph{none} resolve negative, and the advantage \emph{grows with turbine count} --- largest
 on the dense, high-$N$ ROWP cells. The result survives feasibility gating (the
 feasible-only paired mean matches the all-seed mean), so it is not an artifact of
 infeasible layouts.
 
 The gain is nonetheless bought with feasibility at scale. \Cref{fig:feasibility} shows the
-discovered schedule's feasible-restart rate falling to $67\%$ at ROWP $N=80$ (and
-$\approx87\%$ at $N=70$) while the native reference stays at $100\%$; the failures are
-boundary, not spacing, violations. The schedule thus trades a small AEP gain for degraded
-feasibility robustness on the largest farms --- exactly the regime where its AEP advantage
-is largest. Finally, the dense multi-zone Parque geometry is a separate story: its
+discovered schedule's feasible-restart rate degrading with turbine count --- down to $67\%$
+at ROWP $N=80$ and $\approx87\%$ at $N=70$ on the harder omnidirectional and DEI roses, and
+also on the DEI \emph{training} geometry ($\approx93\%$ at $N=70$) --- while the native
+reference stays at $100\%$ throughout; the failures are boundary, not spacing, violations.
+The degradation is rose-dependent: the ROWP-rose cells, including the deployment
+configuration at $N=74$ ($99.7\%$ feasible, \cref{fig:deployment}), stay near $100\%$, so
+the low floors are for the harder resources and the feasibility cost is a property of the
+schedule at high $N$ generally, not a held-out-farm artifact. The schedule thus trades a
+small AEP gain for degraded feasibility robustness on the largest farms --- exactly the
+regime where its AEP advantage is largest. Finally, the dense multi-zone Parque geometry is a separate story: its
 few-turbine, multi-zone cells are so high-variance (paired standard deviation up to
-$2.5\%$, needing hundreds to thousands of restarts to resolve a $0.05\%$ effect) that $30$
+$2.5\%$, needing hundreds to tens of thousands of restarts --- $\approx\!19{,}000$ for the worst
+cell --- to resolve a $0.05\%$ effect) that $30$
 seeds cannot resolve a generalization signal, and the discovered schedule is outright
 infeasible on some of them (e.g.\ $0\%$ feasible on a $30$-turbine unidirectional Parque
 cell); we therefore make no Parque generalization claim. The search itself is near-null in
@@ -892,7 +903,7 @@ restarts. The advantage is small, almost everywhere positive, and grows with $N$
 \centering
 \includegraphics[width=\linewidth]{fig_gen_heatmap.pdf}
 \caption{The same matrix as heatmaps (green $=$ it21 gain). \emph{Top:} AEP advantage
-(percent), positive across essentially the whole matrix and growing with $N$.
+(percent), a positive point estimate on most cells ($27/48$ resolved positive, none negative) and growing with $N$.
 \emph{Bottom:} it21 feasible-restart rate, $100\%$ at low $N$ but degrading at high $N$ on
 ROWP.}
 \label{fig:genheatmap}
@@ -970,8 +981,9 @@ small, offshore-regime improver with a feasibility cost at scale, not a uniform
 replacement for the native reference.
 \emph{(iii)~Feasibility as fitness.} Feasibility is load-bearing: an infeasible layout can
 post a large \emph{phantom} AEP gain --- we observed a $+14.5\%$ ``improvement'' from an
-infeasible $20$-turbine Parque layout that places turbines outside the buildable region
---- so a fitness that credited AEP off the feasible set, or a deployment metric that
+infeasible $20$-turbine Parque layout during development, and in the evaluation campaign a
+Parque cell on which the discovered schedule is $0\%$ feasible yet posts a nominal
+$+1.8\%$ --- so a fitness that credited AEP off the feasible set, or a deployment metric that
 averaged it, would select non-deployable candidates. An earlier version of our own
 deployment metric did exactly this and produced a spurious ``generalist beats native''
 result that we retracted; the hard feasibility gate (\cref{sec:fitness}) and the
@@ -980,8 +992,9 @@ feasibility-penalized, significance-aware selection reported here are the fix.
 (\cref{sec:application}) and the full-stochastic re-validation are defined but not yet
 executed here; we report the held-out farm, and treat the pre-registered test
 as the confirmatory step for future work. \emph{(v)~Fidelity.} Results are conditional on
-one engineering wake model, one skeleton, and a finite seed budget; per-cell
-generalization figures in particular are four-seed estimates and individually noisy. The
+one engineering wake model, one skeleton, and a finite seed budget; the per-cell
+generalization estimates are $30$ paired seeds each (per-cell paired sd $\approx0.03$--$0.10\%$), still
+noisy for the smallest effects. The
 reported optimizations use our reimplemented gradient skeleton (which computes real
 wake-model AEP, not a surrogate); agreement with TopFarm's production SGD driver is the
 fidelity step (\cref{sec:selection}) and is not yet reported. \emph{(vi)~Cost reporting.}
